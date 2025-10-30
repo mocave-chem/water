@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자원으로서 물의 가치와 활용</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Calm Neutrals (Stone, Teal, Gray) -->
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active {
+            background-color: #0d9488;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .tab-btn:not(.active) {
+            background-color: #ffffff;
+            color: #0d9488;
+            border: 1px solid #0d9488;
+        }
+        .tab-content {
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .case-btn.active {
+            background-color: #0f766e;
+            color: #ffffff;
+        }
+        .case-btn:not(.active) {
+            background-color: #f0fdfa;
+            color: #0f766e;
+        }
+        .sub-tab-btn.active {
+            background-color: #0d9488;
+            color: #ffffff;
+        }
+        .sub-tab-btn:not(.active) {
+            background-color: #ffffff;
+            color: #0d9488;
+            border: 1px solid #0d9488;
+        }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .conflict-card {
+            border-left: 5px solid #ef4444; /* Red border for urgency/conflict */
+        }
+        .quiz-question {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+        .quiz-feedback {
+            padding: 0.5rem;
+            margin-top: 0.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            display: none;
+        }
+        .feedback-correct {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .feedback-incorrect {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-gray-800 antialiased">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-teal-700 mb-2">💧 자원으로서 물의 가치와 활용</h1>
+            <p class="text-lg text-gray-600">지속가능한 미래를 위한 핵심 자원, 물에 대한 쉽고 재미있는 분석</p>
+        </header>
+
+        <nav class="flex flex-wrap justify-center gap-2 md:gap-4 mb-8">
+            <button class="tab-btn active py-2 px-4 md:px-6 rounded-full font-semibold shadow-sm" data-tab="home">🏠 물의 가치</button>
+            <button class="tab-btn py-2 px-4 md:px-6 rounded-full font-semibold shadow-sm" data-tab="usage">📊 물 사용 현황</button>
+            <button class="tab-btn py-2 px-4 md:px-6 rounded-full font-semibold shadow-sm" data-tab="cases">💡 수자원 활용</button>
+            <button class="tab-btn py-2 px-4 md:px-6 rounded-full font-semibold shadow-sm" data-tab="conflict">⚔️ 물 분쟁 사례</button>
+            <button class="tab-btn py-2 px-4 md:px-6 rounded-full font-semibold shadow-sm" data-tab="footprint">👣 물의 발자국</button>
+        </nav>
+
+        <main>
+            <!-- 1. 물의 가치 (HOME) - 퀴즈 섹션 추가됨 -->
+            <section id="home-content" class="tab-content">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-teal-800 mb-4">물: 생명과 경제의 근원 ✨</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        물은 우리 삶의 모든 곳에 숨어있는 소중한 자원이에요. 특히 지구 전체 물의 양에서 우리가 **손쉽게 사용할 수 있는 물**은 매우 적다는 사실이 중요합니다.
+                    </p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <div>
+                            <h3 class="text-2xl font-semibold text-teal-700 mb-4 text-center">🌍 지구상 물 분포</h3>
+                            <div class="chart-container">
+                                <canvas id="waterDistributionChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-teal-50 p-6 rounded-xl border border-teal-200 flex flex-col justify-center">
+                            <h3 class="text-2xl font-bold text-red-600 mb-4">🚨 가용수 희소성 체험하기</h3>
+                            <p class="text-gray-700 mb-4">
+                                지구에 있는 물을 **물 100L**라고 가정해 봅시다. 이 중에서 우리가 쉽게 마시고 농사에 쓸 수 있는 강, 호수, 얕은 지하수(Surface & Accessible)는 얼마나 될까요?
+                            </p>
+                            <div class="flex justify-between items-center text-center bg-white p-4 rounded-lg shadow-md">
+                                <div class="w-1/3">
+                                    <span class="text-4xl font-extrabold text-teal-700">97.5 L</span>
+                                    <p class="text-sm text-gray-600">바닷물</p>
+                                </div>
+                                <div class="w-1/3">
+                                    <span class="text-4xl font-extrabold text-teal-700">2.5 L</span>
+                                    <p class="text-sm text-gray-600">담수</p>
+                                </div>
+                                <div class="w-1/3">
+                                    <span class="text-4xl font-extrabold text-red-600">0.007 L</span>
+                                    <p class="text-xs text-red-700 font-bold mt-1">
+                                        쉽게 이용 가능한 물 <br>(약 찻숟가락 1/2)
+                                    </p>
+                                </div>
+                            </div>
+                            <p class="text-sm text-red-700 mt-4">
+                                **결론:** 담수 2.5L 중 대부분은 빙하와 깊은 지하수에 묶여 있으며, **0.007L만이** 실제로 인간이 손쉽게 사용할 수 있는 물(강, 호수, 얕은 지하수)입니다. 이 적은 양을 소중히 여겨야 합니다.
+                            </p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-2xl font-semibold text-teal-700 mb-3">물의 세 가지 소중한 가치</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center mb-10">
+                        <div class="bg-teal-50 p-4 rounded-xl border border-teal-200"><h4 class="text-xl font-semibold text-gray-800">💰 경제적 가치</h4></div>
+                        <div class="bg-teal-50 p-4 rounded-xl border border-teal-200"><h4 class="text-xl font-semibold text-gray-800">🧑‍🤝‍🧑 사회적 가치</h4></div>
+                        <div class="bg-teal-50 p-4 rounded-xl border border-teal-200"><h4 class="text-xl font-semibold text-gray-800">🌳 환경적 가치</h4></div>
+                    </div>
+                    
+                    <!-- 퀴즈 섹션 시작 -->
+                    <div class="bg-teal-50 p-6 md:p-8 rounded-2xl border-2 border-teal-300">
+                        <h3 class="text-2xl font-bold text-teal-800 mb-6 flex items-center">
+                            ✅ 물의 가치 확인 퀴즈
+                        </h3>
+                        
+                        <div id="waterQuiz">
+                            
+                            <!-- Q1 -->
+                            <div class="quiz-question" data-answer="saltwater">
+                                <p class="text-lg font-semibold mb-3">1. 수권의 물이 가장 많이 분포하는 곳은 어디인가요?</p>
+                                <div class="space-y-2">
+                                    <div class="quiz-option"><input type="radio" name="q1" value="ice" class="mr-2 text-teal-600 focus:ring-teal-500"><label>빙하와 만년설</label></div>
+                                    <div class="quiz-option"><input type="radio" name="q1" value="saltwater" class="mr-2 text-teal-600 focus:ring-teal-500"><label>바닷물</label></div>
+                                    <div class="quiz-option"><input type="radio" name="q1" value="groundwater" class="mr-2 text-teal-600 focus:ring-teal-500"><label>지하수</label></div>
+                                    <div class="quiz-option"><input type="radio" name="q1" value="rivers" class="mr-2 text-teal-600 focus:ring-teal-500"><label>강과 호수</label></div>
+                                </div>
+                                <div id="feedback-q1" class="quiz-feedback"></div>
+                            </div>
+                            
+                            <!-- Q2 -->
+                            <div class="quiz-question" data-answer="ice">
+                                <p class="text-lg font-semibold mb-3">2. 지구의 '담수(육지의 물)' 중에서 가장 큰 비율을 차지하는 것은 무엇인가요?</p>
+                                <div class="space-y-2">
+                                    <div class="quiz-option"><input type="radio" name="q2" value="groundwater" class="mr-2 text-teal-600 focus:ring-teal-500"><label>지하수</label></div>
+                                    <div class="quiz-option"><input type="radio" name="q2" value="ice" class="mr-2 text-teal-600 focus:ring-teal-500"><label>빙하 및 만년설</label></div>
+                                    <div class="quiz-option"><input type="radio" name="q2" value="rivers" class="mr-2 text-teal-600 focus:ring-teal-500"><label>강과 호수</label></div>
+                                    <div class="quiz-option"><input type="radio" name="q2" value="soil" class="mr-2 text-teal-600 focus:ring-teal-500"><label>토양 수분</label></div>
+                                </div>
+                                <div id="feedback-q2" class="quiz-feedback"></div>
+                            </div>
+
+                            <!-- Q3 -->
+                            <div class="quiz-question" data-answer="rivers">
+                                <p class="text-lg font-semibold mb-3">3. 우리가 손쉽게 이용할 수 있는 물(가용수)은 무엇을 포함하나요?</p>
+                                <div class="space-y-2">
+                                    <div class="quiz-option"><input type="radio" name="q3" value="saltwater" class="mr-2 text-teal-600 focus:ring-teal-500"><label>바닷물</label></div>
+                                    <div class="quiz-option"><input type="radio" name="q3" value="deep_groundwater" class="mr-2 text-teal-600 focus:ring-teal-500"><label>깊은 지하수</label></div>
+                                    <div class="quiz-option"><input type="radio" name="q3" value="ice" class="mr-2 text-teal-600 focus:ring-teal-500"><label>빙하</label></div>
+                                    <div class="quiz-option"><input type="radio" name="q3" value="rivers" class="mr-2 text-teal-600 focus:ring-teal-500"><label>강, 호수, 얕은 지하수</label></div>
+                                </div>
+                                <div id="feedback-q3" class="quiz-feedback"></div>
+                            </div>
+                            
+                            <button id="submitQuiz" class="mt-4 w-full py-3 bg-teal-600 text-white font-bold rounded-lg hover:bg-teal-700 transition">정답 확인 및 해설 보기</button>
+
+                            <div id="quizResultSummary" class="mt-6 p-4 bg-teal-100 text-teal-800 rounded-lg text-center font-bold hidden">
+                                <p id="quizScore"></p>
+                            </div>
+
+                        </div>
+                    </div>
+                    <!-- 퀴즈 섹션 끝 -->
+
+                </div>
+            </section>
+
+            <!-- 2. 물 사용 현황 (USAGE) -->
+            <section id="usage-content" class="tab-content hidden">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-teal-800 mb-4">전 세계 물 사용 현황 📊</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        우리는 매일 물을 사용하지만, 가장 많은 물을 사용하는 곳은 농업 분야입니다. 국가별 1인당 사용량 차이를 비교해 보세요.
+                    </p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h3 class="text-2xl font-semibold text-teal-700 mb-4 text-center">전 세계 부문별 물 사용 비율</h3>
+                            <div class="chart-container">
+                                <canvas id="globalUsageChart"></canvas>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-semibold text-teal-700 mb-4 text-center">주요국 1인당 하루 물 사용량 (L)</h3>
+                            <div class="chart-container">
+                                <canvas id="perCapitaUsageChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 수자원 활용 (CASES) - 분야별로 세분화 -->
+            <section id="cases-content" class="tab-content hidden">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-teal-800 mb-4">💡 수자원 활용: 분야별 중요성과 전망</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        물은 단순한 생명 유지 수단을 넘어, 인간 사회의 다양한 활동과 발전에 필수적인 기반이 됩니다. 각 분야에서의 역할과 미래 전망을 살펴봅시다.
+                    </p>
+                    
+                    <div class="flex flex-wrap justify-center gap-4 mb-6">
+                        <button class="case-btn active py-2 px-5 rounded-lg font-medium" data-case="culture">1. 문화/생활 🖼️</button>
+                        <button class="case-btn py-2 px-5 rounded-lg font-medium" data-case="energy">2. 에너지 ⚡</button>
+                        <button class="case-btn py-2 px-5 rounded-lg font-medium" data-case="transport">3. 경제/교통 🚢</button>
+                        <button class="case-btn py-2 px-5 rounded-lg font-medium" data-case="sports">4. 스포츠/관광 ⛳</button>
+                    </div>
+
+                    <div class="bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <!-- 문화/생활 -->
+                        <div id="culture-case" class="case-content">
+                            <h3 class="text-2xl font-semibold text-teal-700 mb-3">1. 문화 및 생활 분야에서의 수자원 활용</h3>
+                            <p class="text-gray-700 mb-2"><strong>중요성:</strong> 물은 음식 문화(양조, 차), 전통 예술(염색, 도자기), 지역 축제의 핵심 소재입니다. 깨끗한 물은 삶의 질을 높이는 기본 조건입니다.</p>
+                            <p class="text-gray-700"><strong>전망:</strong> 물 사용량이 많은 문화/산업(예: 의류 염색)에서 **제로 방류(Zero Liquid Discharge)** 시스템을 도입하고, 물과 관련된 역사적 공간을 보존하는 '워터 헤리티지' 관광이 발전할 것입니다.</p>
+                        </div>
+                        <!-- 에너지 -->
+                        <div id="energy-case" class="case-content hidden">
+                            <h3 class="text-2xl font-semibold text-teal-700 mb-3">2. 에너지 생산 분야에서의 수자원 활용</h3>
+                            <p class="text-gray-700 mb-2"><strong>중요성:</strong> 수력 발전은 가장 오래된 청정 에너지원입니다. 원자력 및 화력 발전소는 발전기 터빈을 식히기 위한 **냉각수**로 막대한 물을 사용합니다. 물이 없으면 전기를 만들 수 없습니다.</p>
+                            <p class="text-gray-700"><strong>전망:</strong> 발전소 냉각 시스템을 **개방형(강물을 사용 후 방류)**에서 **폐쇄형(물을 재사용)**으로 전환하여 물 소비를 최소화합니다. 미래에는 물을 이용해 수소를 만드는 **그린 수소** 기술이 중요해질 것입니다.</p>
+                        </div>
+                        <!-- 경제/교통 -->
+                        <div id="transport-case" class="case-content hidden">
+                            <h3 class="text-2xl font-semibold text-teal-700 mb-3">3. 경제 및 교통 분야에서의 수자원 활용</h3>
+                            <p class="text-gray-700 mb-2"><strong>중요성:</strong> 대형 강과 운하(예: 파나마 운하)는 가장 저렴하고 효율적인 **대량 물류 운송로**입니다. 또한 산업 단지는 제조 공정수 확보를 위해 물 근처에 위치합니다.</p>
+                            <p class="text-gray-700"><strong>전망:</strong> 기후 변화로 인한 강 수위 변화에 대응하기 위해 **수심 예측 기술**과 **가뭄 저항성 선박**이 개발됩니다. 산업 폐수 처리를 고도화하여 물을 다시 사용하는 **순환 경제** 시스템이 구축될 것입니다.</p>
+                        </div>
+                        <!-- 스포츠/관광 -->
+                        <div id="sports-case" class="case-content hidden">
+                            <h3 class="text-2xl font-semibold text-teal-700 mb-3">4. 스포츠 및 관광 분야에서의 수자원 활용</h3>
+                            <p class="text-gray-700 mb-2"><strong>중요성:</strong> 해양 스포츠, 수상 레저, 스키장의 인공 눈 생산, 골프장 잔디 관수 등 여가 활동에 물은 필수적입니다. 아름다운 수자원 경관은 중요한 관광 자원입니다.</p>
+                            <p class="text-gray-700"><strong>전망:</strong> 관광 시설과 골프장에서 **중수(한 번 사용한 물) 및 빗물**을 재활용하여 조경에 사용하는 것이 의무화될 것입니다. 수자원 보호를 핵심으로 하는 **생태 관광(Eco-tourism)**이 인기를 얻을 것입니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. 물 분쟁 사례 (NEW SECTION) -->
+            <section id="conflict-content" class="tab-content hidden">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-teal-800 mb-4">⚔️ 전 세계의 물 분쟁 사례: 공유 자원의 딜레마</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        강이나 호수 등 수자원이 여러 나라의 국경을 통과할 때, 물의 배분과 사용 권한을 둘러싸고 국제적인 분쟁이 발생합니다. 이는 종종 '물 전쟁'이라 불릴 만큼 심각한 외교 문제로 비화되기도 합니다.
+                    </p>
+
+                    <div class="space-y-6">
+                        
+                        <!-- 분쟁 사례 1: 나일강 -->
+                        <div class="conflict-card bg-red-50 p-6 rounded-lg shadow-md">
+                            <h3 class="text-2xl font-bold text-red-700 mb-2">#1. 나일강 유역 분쟁: 댐과 주권 문제</h3>
+                            <p class="text-sm font-semibold text-gray-700 mb-3">관련국: 이집트, 수단, 에티오피아</p>
+                            <div class="bg-white p-4 rounded-md border border-gray-200">
+                                <p class="text-sm italic text-gray-600">
+                                    [뉴스 발췌 요약: 에티오피아는 '르네상스 대댐(GERD)' 건설을 통해 자국의 전력난을 해소하고 국가 발전을 도모하려 하지만, 하류에 위치한 이집트와 수단은 댐이 완공되어 물이 채워질 경우 나일강 유량이 급감하여 농업과 식수원에 치명적인 영향을 줄 것이라며 강력히 반발하고 있다. 특히 이집트는 나일강 물 사용권에 대한 역사적 권리를 주장하며 군사적 개입 가능성까지 시사하는 등 긴장이 고조되고 있다.]
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 분쟁 사례 2: 요르단강 -->
+                        <div class="conflict-card bg-red-50 p-6 rounded-lg shadow-md">
+                            <h3 class="text-2xl font-bold text-red-700 mb-2">#2. 요르단강 유역 분쟁: 건조 지역의 생존권</h3>
+                            <p class="text-sm font-semibold text-gray-700 mb-3">관련국: 이스라엘, 요르단, 팔레스타인, 시리아</p>
+                            <div class="bg-white p-4 rounded-md border border-gray-200">
+                                <p class="text-sm italic text-gray-600">
+                                    [뉴스 발췌 요약: 요르단강은 건조한 중동 지역의 핵심 수자원이다. 특히 이스라엘과 주변 아랍국가들은 물 배분 문제를 둘러싸고 수십 년간 갈등을 겪어왔다. 이스라엘은 최첨단 담수화 기술을 보유했음에도 불구하고, 팔레스타인 지역에 대한 물 공급 통제권을 둘러싼 문제는 여전히 인도적, 정치적 분쟁의 핵심 요소로 남아 있으며, 이는 평화 협상의 주요 의제이기도 하다.]
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 분쟁 사례 3: 메콩강 -->
+                        <div class="conflict-card bg-red-50 p-6 rounded-lg shadow-md">
+                            <h3 class="text-2xl font-bold text-red-700 mb-2">#3. 메콩강 유역 분쟁: 중국의 댐 건설 영향</h3>
+                            <p class="text-sm font-semibold text-gray-700 mb-3">관련국: 중국, 태국, 라오스, 캄보디아, 베트남</p>
+                            <div class="bg-white p-4 rounded-md border border-gray-200">
+                                <p class="text-sm italic text-gray-600">
+                                    [뉴스 발췌 요약: 메콩강은 동남아시아 여러 국가의 농업과 어업을 지탱하는 '생명의 젖줄'이다. 상류 국가인 중국이 전력 생산과 관개를 위해 대규모 댐을 건설하면서, 하류 국가들은 건기 때 물 부족, 우기 때 홍수 조절 실패, 그리고 강 생태계 파괴로 인한 어획량 감소 등 심각한 피해를 호소하고 있다. 중국의 일방적인 수자원 개발이 국제 협력의 걸림돌로 작용하고 있다.]
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. 물의 발자국 탐구 (FOOTPRINT) - 기존 콘텐츠 유지 -->
+            <section id="footprint-content" class="tab-content hidden">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-teal-800 mb-4">👣 물의 발자국 탐구 활동</h2>
+                    <p class="text-gray-700 leading-relaxed mb-6">
+                        여러분은 하루에 물을 얼마나 쓰고 있을까요? 그리고 우리가 매일 입고 먹는 물건 속에 얼마나 많은 물이 숨어있을까요? 이 활동을 통해 눈에 보이는 물 사용과 보이지 않는 물 사용을 직접 계산하고 탐구해 보세요!
+                    </p>
+
+                    <nav class="flex justify-center gap-4 mb-6">
+                        <button class="sub-tab-btn active py-2 px-6 rounded-full font-semibold" data-sub-tab="daily">🛁 일상 물 사용 계산기</button>
+                        <button class="sub-tab-btn py-2 px-6 rounded-full font-semibold" data-sub-tab="product">🍔 제품 가상수 탐구</button>
+                    </nav>
+
+                    <div id="daily-sub-content" class="sub-tab-content bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h3 class="text-2xl font-semibold text-teal-700 mb-4">1. 일상 물 사용 계산기</h3>
+                        <p class="text-gray-600 mb-4">하루 동안 각 활동에 몇 분/몇 회를 사용했는지 입력하고 '계산하기'를 눌러보세요. 나만의 '물 발자국'을 알 수 있어요! (L: 리터)</p>
+
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                            <div class="p-3 bg-white rounded-lg shadow-sm">
+                                <label for="shower" class="block text-sm font-medium text-gray-700">샤워 시간 🚿 (분)</label>
+                                <input type="number" id="shower" value="10" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                            </div>
+                            <div class="p-3 bg-white rounded-lg shadow-sm">
+                                <label for="flush" class="block text-sm font-medium text-gray-700">변기 사용 🚽 (회)</label>
+                                <input type="number" id="flush" value="5" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                            </div>
+                            <div class="p-3 bg-white rounded-lg shadow-sm">
+                                <label for="dishes" class="block text-sm font-medium text-gray-700">설거지 시간 🍽️ (분)</label>
+                                <input type="number" id="dishes" value="15" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                            </div>
+                            <div class="p-3 bg-white rounded-lg shadow-sm">
+                                <label for="laundry" class="block text-sm font-medium text-gray-700">세탁기 사용 🧺 (회)</label>
+                                <input type="number" id="laundry" value="1" min="0" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                            </div>
+                        </div>
+
+                        <button id="calculateBtn" class="w-full py-3 bg-teal-600 text-white font-bold rounded-lg hover:bg-teal-700 transition">하루 물 사용량 계산하기</button>
+
+                        <div id="dailyResult" class="mt-6 p-4 md:p-6 bg-teal-100 text-teal-800 rounded-lg text-center">
+                            <p class="text-lg font-semibold">현재 입력 값 기준, 여러분의 하루 예상 직접 물 사용량:</p>
+                            <p class="text-4xl font-extrabold mt-2"><span id="totalWaterUse">565</span> L</p>
+                            <p class="text-sm mt-2 text-teal-700">이는 한국인 평균 하루 사용량(약 287L)보다 높은 수준입니다. 물 절약의 기회를 찾아보세요!</p>
+                        </div>
+                    </div>
+
+                    <div id="product-sub-content" class="sub-tab-content hidden bg-stone-50 p-6 rounded-lg border border-stone-200">
+                        <h3 class="text-2xl font-semibold text-teal-700 mb-4">2. 제품 가상수 탐구 (Virtual Water)</h3>
+                        <p class="text-gray-600 mb-4">우리가 먹거나 사용하는 물건을 만드는 데도 엄청난 양의 물이 필요해요! 아래 제품을 선택하여 '보이지 않는 물(가상수)'의 양을 확인해 보세요. (단위: L)</p>
+
+                        <div class="flex flex-col md:flex-row gap-4 items-center mb-6">
+                            <label for="productSelect" class="font-medium text-gray-700 whitespace-nowrap">제품 선택 📦:</label>
+                            <select id="productSelect" class="flex-grow rounded-md border-gray-300 shadow-sm p-2">
+                                <option value="coffee">☕ 커피 1잔 (125ml)</option>
+                                <option value="milk">🥛 우유 1잔 (200ml)</option>
+                                <option value="apple">🍎 사과 1개 (150g)</option>
+                                <option value="banana">🍌 바나나 1개 (100g)</option>
+                                <option value="hamburger">🍔 햄버거 1개 (소고기 패티)</option>
+                                <option value="rice">🍚 쌀 1kg</option>
+                                <option value="potato">🥔 감자 1kg</option>
+                                <option value="egg">🥚 계란 1개 (60g)</option>
+                                <option value="chocolate">🍫 초콜릿 100g</option>
+                                <option value="bread">🍞 식빵 1조각 (30g)</option>
+                                <option value="sugar">🍚 설탕 1kg</option>
+                                <option value="grape">🍇 포도 1kg</option>
+                                <option value="tshirt">👕 면 티셔츠 1장</option>
+                                <option value="jeans">👖 청바지 1벌</option>
+                                <option value="shoes">👟 신발 1켤레 (가죽)</option>
+                                <option value="paper">📄 종이 A4 1장</option>
+                                <option value="smartphone">📱 스마트폰 1대</option>
+                                <option value="waterbottle">💧 플라스틱 물병 1개 (1L)</option>
+                                <option value="beer">🍺 맥주 1캔 (330ml)</option>
+                                <option value="notebook">💻 노트북 1대</option>
+                                <option value="plasticcup">🥤 플라스틱 컵 1개</option>
+                            </select>
+                        </div>
+                        
+                        <div id="productResult" class="p-4 md:p-6 bg-teal-100 text-teal-800 rounded-lg text-center">
+                            <p class="text-lg font-semibold">선택 제품의 숨겨진 물, 가상수 (Virtual Water) 양:</p>
+                            <p class="text-5xl font-extrabold mt-2 text-teal-900"><span id="productWaterUse">140</span> L</p>
+                            <p class="text-sm mt-2 text-teal-700" id="productDescription">
+                                커피 한 잔을 생산하기 위해 원두 재배, 가공, 로스팅 등에 총 140리터의 물이 필요합니다. 이는 주로 재배 과정의 관개용수로 사용됩니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-12 text-gray-500 text-sm">
+            <p>&copy; 2025 Interactive Water Report. All data is illustrative.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const caseButtons = document.querySelectorAll('.case-btn');
+            const caseContents = document.querySelectorAll('.case-content');
+            const subTabButtons = document.querySelectorAll('.sub-tab-btn');
+            const subTabContents = document.querySelectorAll('.sub-tab-content');
+            
+            const calculateBtn = document.getElementById('calculateBtn');
+            const productSelect = document.getElementById('productSelect');
+            const submitQuizBtn = document.getElementById('submitQuiz');
+            const quizQuestions = document.querySelectorAll('.quiz-question');
+            const quizResultSummary = document.getElementById('quizResultSummary');
+            const quizScore = document.getElementById('quizScore');
+
+            // --- 데이터 상수 정의 ---
+            const DAILY_WATER_RATES = {
+                shower: 15, // L/min
+                flush: 9, // L/use (일반 변기 기준)
+                dishes: 12, // L/min (손 설거지 기준)
+                laundry: 150 // L/cycle (세탁기 1회 사용 기준)
+            };
+
+            const PRODUCT_WATER_FOOTPRINT = {
+                coffee: { liters: 140, description: "커피 한 잔을 생산하기 위해 원두 재배, 가공, 로스팅 등에 총 140리터의 물이 필요합니다. 이는 주로 재배 과정의 관개용수로 사용됩니다." },
+                milk: { liters: 200, description: "우유 한 잔(200ml)을 만들기 위해 소를 기르고 사료(풀)를 만드는 데 약 200리터의 물이 사용됩니다." },
+                apple: { liters: 125, description: "사과 1개(150g)를 키우는 데 필요한 관개용수, 비료 등을 만드는 물을 포함하여 약 125리터의 물이 들어갑니다." },
+                banana: { liters: 80, description: "바나나 1개(100g)를 재배하는 데 약 80리터의 물이 사용됩니다. 열대 작물은 물 소비가 높습니다." },
+                hamburger: { liters: 2400, description: "소고기 패티가 들어간 햄버거 1개는 소 사육을 위한 사료 생산에 사용된 물 때문에 약 2,400리터의 가상수가 필요합니다." },
+                rice: { liters: 2500, description: "쌀 1kg을 생산하는 데 약 2,500리터의 물이 필요합니다. 벼를 재배할 때 논에 채워 넣는 물이 큰 비중을 차지합니다." },
+                potato: { liters: 290, description: "감자 1kg을 생산하는 데 필요한 물은 약 290리터로, 쌀이나 밀에 비해 물 소비가 적은 편입니다." },
+                egg: { liters: 135, description: "계란 1개(60g)는 닭 사육 및 사료 생산에 필요한 물을 포함하여 약 135리터의 가상수가 필요합니다." },
+                chocolate: { liters: 1700, description: "초콜릿 100g을 생산하는 데는 카카오와 설탕 등 원료 재배에 필요한 약 1,700리터의 물이 숨어 있습니다." },
+                bread: { liters: 40, description: "식빵 1조각(30g)을 만드는 데 필요한 밀 재배 및 가공 과정에 약 40리터의 물이 사용됩니다." },
+                sugar: { liters: 1500, description: "설탕 1kg은 원료인 사탕수수 또는 사탕무 재배에 사용된 약 1,500리터의 물을 포함하고 있습니다." },
+                grape: { liters: 580, description: "포도 1kg을 재배하는 데 약 580리터의 물이 필요합니다." },
+                tshirt: { liters: 2700, description: "면 티셔츠 한 장을 생산하는 데 약 2,700리터의 물이 필요합니다. 면화 재배 시 엄청난 양의 관개용수가 사용되기 때문입니다." },
+                jeans: { liters: 7500, description: "청바지 1벌은 면화 재배부터 염색, 가공 과정에 이르기까지 약 7,500리터의 물이 사용됩니다. 이는 일반 세탁기 50회 사용량과 맞먹습니다." },
+                shoes: { liters: 8000, description: "가죽 신발 1켤레는 가죽을 얻기 위한 가축 사육(사료) 및 가공에 약 8,000리터의 물이 필요합니다." },
+                paper: { liters: 10, description: "A4 용지 1장을 만드는 데 펄프 생산 및 제지 과정에 약 10리터의 물이 사용됩니다." },
+                smartphone: { liters: 12000, description: "스마트폰 1대는 부품 생산(광물 채굴, 칩 제조 등)에 막대한 물이 필요하며, 약 12,000리터의 가상수가 발생합니다." },
+                waterbottle: { liters: 5, description: "플라스틱 물병(1L) 자체를 제조하는 데 약 5리터의 물이 사용됩니다. (물병 속 내용물인 물은 제외)." },
+                beer: { liters: 75, description: "맥주 1캔(330ml)은 보리 재배 및 양조 과정에 약 75리터의 물이 필요합니다." },
+                notebook: { liters: 20000, description: "노트북 1대는 반도체, 디스플레이 등 전자 부품 제조 및 조립 과정에 약 20,000리터의 물이 필요합니다." },
+                plasticcup: { liters: 2, description: "일회용 플라스틱 컵 1개를 생산하는 데 원료 생산 및 가공에 약 2리터의 물이 사용됩니다." }
+            };
+
+            const QUIZ_ANSWERS = {
+                q1: {
+                    correct: 'saltwater',
+                    rationale: '수권 전체에서 바닷물이 약 97.5%로 가장 큰 비율을 차지합니다.',
+                },
+                q2: {
+                    correct: 'ice',
+                    rationale: '전체 담수(육지의 물) 약 2.5% 중에서 빙하 및 만년설이 대부분(약 1.71%)을 차지하며, 지하수(약 0.76%)보다도 많습니다.',
+                },
+                q3: {
+                    correct: 'rivers',
+                    rationale: '인간이 손쉽게 이용할 수 있는 물은 강, 호수, 얕은 지하수 등으로 전체 물의 약 0.03%에 불과합니다.'
+                }
+            };
+            // --- 데이터 상수 끝 ---
+
+            function updateDailyWaterUse() {
+                const showerMinutes = parseFloat(document.getElementById('shower').value) || 0;
+                const flushCount = parseFloat(document.getElementById('flush').value) || 0;
+                const dishesMinutes = parseFloat(document.getElementById('dishes').value) || 0;
+                const laundryCycles = parseFloat(document.getElementById('laundry').value) || 0;
+
+                const total = (showerMinutes * DAILY_WATER_RATES.shower) +
+                              (flushCount * DAILY_WATER_RATES.flush) +
+                              (dishesMinutes * DAILY_WATER_RATES.dishes) +
+                              (laundryCycles * DAILY_WATER_RATES.laundry);
+
+                document.getElementById('totalWaterUse').textContent = total.toFixed(0);
+                const resultText = document.getElementById('dailyResult').querySelector('p:last-child');
+                const averageUse = 287; 
+
+                if (total > averageUse * 1.1) {
+                    resultText.innerHTML = `이는 한국인 평균 하루 사용량(약 ${averageUse}L)보다 <span class="font-bold text-red-600">높은</span> 수준입니다. 물 절약의 기회를 찾아보세요!`;
+                } else if (total > averageUse * 0.9) {
+                    resultText.innerHTML = `이는 한국인 평균 하루 사용량(약 ${averageUse}L)과 <span class="font-bold text-amber-600">비슷한</span> 수준입니다.`;
+                } else if (total > 0) {
+                    resultText.innerHTML = `이는 한국인 평균 하루 사용량(약 ${averageUse}L)보다 <span class="font-bold text-green-600">낮은</span> 수준입니다. 훌륭한 물 관리 습관입니다!`;
+                } else {
+                    resultText.innerHTML = `하루 물 사용량을 입력해주세요.`;
+                }
+            }
+
+            function updateProductFootprint() {
+                const selectedProduct = productSelect.value;
+                const data = PRODUCT_WATER_FOOTPRINT[selectedProduct];
+
+                document.getElementById('productWaterUse').textContent = data.liters.toLocaleString();
+                document.getElementById('productDescription').textContent = data.description;
+            }
+
+            function checkQuiz() {
+                let score = 0;
+                let totalQuestions = 0;
+
+                quizQuestions.forEach((questionElement, index) => {
+                    totalQuestions++;
+                    const questionId = `q${index + 1}`;
+                    const correctAnswer = QUIZ_ANSWERS[questionId].correct;
+                    const rationale = QUIZ_ANSWERS[questionId].rationale;
+                    const feedbackElement = document.getElementById(`feedback-${questionId}`);
+                    
+                    const selectedOption = questionElement.querySelector(`input[name="${questionId}"]:checked`);
+                    
+                    feedbackElement.style.display = 'block';
+
+                    if (selectedOption && selectedOption.value === correctAnswer) {
+                        score++;
+                        feedbackElement.className = 'quiz-feedback feedback-correct';
+                        feedbackElement.innerHTML = `정답입니다! 👏 해설: ${rationale}`;
+                    } else {
+                        feedbackElement.className = 'quiz-feedback feedback-incorrect';
+                        feedbackElement.innerHTML = selectedOption ? `오답입니다. 😥 정답 해설: ${rationale}` : '답을 선택하지 않았습니다. 😥 정답 해설: ' + rationale;
+                    }
+                });
+
+                quizResultSummary.classList.remove('hidden');
+                quizScore.innerHTML = `총점: ${totalQuestions}문제 중 ${score}개 정답 (${(score / totalQuestions * 100).toFixed(0)}점)`;
+            }
+
+            // --- 탭 전환 로직 ---
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.getAttribute('data-tab');
+
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    tabContents.forEach(content => {
+                        if (content.id === `${tabId}-content`) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+
+                    // 차트가 있는 탭으로 이동할 때 차트 초기화 (숨겨진 상태에서 렌더링되지 않는 문제 해결)
+                    if (tabId === 'usage' || tabId === 'home') {
+                         setTimeout(initCharts, 10);
+                    }
+                    if (tabId === 'footprint') {
+                         setTimeout(() => {
+                             updateDailyWaterUse();
+                             updateProductFootprint();
+                         }, 10);
+                    }
+                });
+            });
+            
+            // --- 활용 사례 서브 탭 로직 ---
+            caseButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const caseId = button.getAttribute('data-case');
+
+                    caseButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    caseContents.forEach(content => {
+                        if (content.id === `${caseId}-case`) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            // --- 물 발자국 서브 탭 로직 ---
+            subTabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const subTabId = button.getAttribute('data-sub-tab');
+
+                    subTabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    subTabContents.forEach(content => {
+                        if (content.id === `${subTabId}-sub-content`) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            calculateBtn.addEventListener('click', updateDailyWaterUse);
+            productSelect.addEventListener('change', updateProductFootprint);
+            submitQuizBtn.addEventListener('click', checkQuiz);
+
+
+            // --- Chart.js 초기화 ---
+            let charts = {};
+
+            function initCharts() {
+                // 기존 차트 파괴
+                Object.values(charts).forEach(chart => {
+                    if (chart) chart.destroy();
+                });
+                charts = {};
+
+                // 1. 물 분포 차트 (Home Tab)
+                const waterDistributionCtx = document.getElementById('waterDistributionChart');
+                if (waterDistributionCtx) {
+                    charts.waterDistribution = new Chart(waterDistributionCtx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['바닷물 (97.5%)', '빙하 및 만년설 (1.71%)', '지하수 (0.76%)', '강, 호수, 토양 수분 등 가용수 (0.03%)'],
+                            datasets: [{
+                                label: '지구상 물 분포',
+                                data: [97.5, 1.71, 0.76, 0.03], 
+                                backgroundColor: [
+                                    '#3b82f6', // Blue for Saltwater
+                                    '#bfdbfe', // Light Blue for Ice
+                                    '#60a5fa', // Medium Blue for Groundwater
+                                    '#0d9488'  // Teal for Accessible Water (emphasized)
+                                ],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom' },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (context) => {
+                                            let label = context.label || '';
+                                            return label.split('(')[0].trim();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+
+                // 2. 글로벌 사용 차트 (Usage Tab)
+                const globalUsageCtx = document.getElementById('globalUsageChart');
+                if (globalUsageCtx) {
+                    charts.globalUsage = new Chart(globalUsageCtx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['농업 (70%)', '산업 (19%)', '가정 (11%)'],
+                            datasets: [{
+                                label: '물 사용 비율',
+                                data: [70, 19, 11],
+                                backgroundColor: [
+                                    'rgba(13, 148, 136, 0.7)',
+                                    'rgba(15, 118, 110, 0.7)',
+                                    'rgba(17, 94, 89, 0.7)'
+                                ],
+                                borderColor: ['#0d9488', '#0f766e', '#115e59'],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom' },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (context) => context.label.trim()
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // 3. 1인당 사용 차트 (Usage Tab)
+                const perCapitaUsageCtx = document.getElementById('perCapitaUsageChart');
+                if (perCapitaUsageCtx) {
+                    charts.perCapitaUsage = new Chart(perCapitaUsageCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['미국', '호주', '한국', '중국', '인도', '영국'],
+                            datasets: [{
+                                label: '1인당 하루 물 사용량 (L)',
+                                data: [382, 340, 287, 105, 99, 149],
+                                backgroundColor: 'rgba(13, 148, 136, 0.7)',
+                                borderColor: '#0d9488',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: { label: (context) => context.raw + ' L' }
+                                }
+                            },
+                            scales: {
+                                x: { beginAtZero: true, title: { display: true, text: '리터(L)' } }
+                            }
+                        }
+                    });
+                }
+            }
+            
+            // 초기 로드
+            initCharts();
+            updateDailyWaterUse();
+            updateProductFootprint();
+        });
+    </script>
+</body>
+</html>
